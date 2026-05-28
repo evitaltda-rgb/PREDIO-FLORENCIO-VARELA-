@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sistema de Alquileres</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<style>
+:root{
+  --bg:#0f1117;--bg2:#161b27;--bg3:#1e2536;--bg4:#252d40;
+  --border:#2a3347;--border2:#33405a;
+  --text:#e8edf5;--text2:#8a9ab8;--text3:#4a5875;
+  --accent:#4f8ef7;--accent2:#3d7ae8;--accentbg:rgba(79,142,247,0.12);
+  --green:#34d399;--greenbg:rgba(52,211,153,0.12);
+  --yellow:#fbbf24;--yellowbg:rgba(251,191,36,0.12);
+  --red:#f87171;--redbg:rgba(248,113,113,0.12);
+  --radius:10px;--radius2:14px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+/* SIDEBAR */
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo h1{font-size:15px;font-weight:600;color:var(--text);letter-spacing:-.2px}
+.sidebar-logo p{font-size:11px;color:var(--text2);margin-top:3px}
+.sidebar-nav{padding:12px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:400;transition:.15s;border:none;background:none;width:100%;text-align:left;margin-bottom:2px}
+.nav-item i{font-size:17px;width:20px;text-align:center}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accentbg);color:var(--accent);font-weight:500}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)}
+/* MAIN */
+.main{padding:28px 32px;overflow-x:hidden}
+.page-header{margin-bottom:24px}
+.page-header h2{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.page-header p{font-size:13px;color:var(--text2);margin-top:4px}
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:16px 18px}
+.stat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.stat-val{font-size:24px;font-weight:600;color:var(--text);font-family:var(--mono);letter-spacing:-.5px}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:20px;margin-bottom:16px}
+.card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--accent);font-size:16px}
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.fgroup{display:flex;flex-direction:column;gap:5px}
+.fgroup.full{grid-column:1/-1}
+label{font-size:11px;color:var(--text2);font-weight:500;letter-spacing:.03em;text-transform:uppercase}
+input,select,textarea{width:100%;padding:8px 11px;font-size:13px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg3);color:var(--text);font-family:var(--font);transition:.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:var(--bg4);box-shadow:0 0 0 3px rgba(79,142,247,.15)}
+input::placeholder{color:var(--text3)}
+select option{background:var(--bg3)}
+textarea{resize:vertical;min-height:60px}
+.btn-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+button.primary{background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;transition:.15s}
+button.primary:hover{background:var(--accent2);transform:translateY(-1px)}
+button.secondary{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:9px 14px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;transition:.15s}
+button.secondary:hover{background:var(--bg4);border-color:var(--border);transform:translateY(-1px)}
+button.danger{background:none;border:1px solid var(--border2);color:var(--red);padding:6px 10px;border-radius:var(--radius);font-size:12px;cursor:pointer;font-family:var(--font);transition:.15s}
+button.danger:hover{background:var(--redbg);border-color:var(--red)}
+/* TABLE */
+.table-wrap{border:1px solid var(--border);border-radius:var(--radius2);overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:700px}
+th{text-align:left;padding:10px 14px;font-size:10px;font-weight:500;color:var(--text2);background:var(--bg3);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:999px;font-weight:500;cursor:pointer;transition:.15s}
+.b-pagado{background:var(--greenbg);color:var(--green)}
+.b-parcial{background:var(--accentbg);color:var(--accent)}
+.b-pendiente{background:var(--yellowbg);color:var(--yellow)}
+.badge:hover{filter:brightness(1.2)}
+/* SEÑA BAR */
+.sena-bar{height:3px;border-radius:2px;background:var(--border2);overflow:hidden;margin-top:3px;width:60px}
+.sena-fill{height:100%;border-radius:2px;background:var(--green)}
+/* CALENDAR */
+.cal-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.cal-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);width:30px;height:30px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:.15s}
+.cal-btn:hover{background:var(--bg4)}
+.cal-title{font-size:14px;font-weight:500;min-width:160px;text-align:center;font-family:var(--mono)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius2);overflow:hidden}
+.cal-dname{background:var(--bg3);text-align:center;font-size:10px;font-weight:500;color:var(--text2);padding:7px;text-transform:uppercase;letter-spacing:.06em}
+.cal-day{background:var(--bg2);min-height:72px;padding:6px;cursor:pointer;transition:.1s}
+.cal-day:hover{background:var(--bg3)}
+.cal-day.other .dnum{color:var(--text3)}
+.cal-day.today{background:var(--bg3)}
+.cal-day.today .dnum{background:var(--accent);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.dnum{font-size:12px;font-weight:500;color:var(--text);margin-bottom:3px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-family:var(--mono)}
+.cal-ev{font-size:9px;background:var(--accentbg);color:var(--accent);border-radius:3px;padding:2px 5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid var(--accent)}
+/* MSG */
+.msg{font-size:12px;padding:9px 13px;border-radius:var(--radius);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.msg.ok{background:var(--greenbg);color:var(--green);border:1px solid rgba(52,211,153,.2)}
+.msg.err{background:var(--redbg);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+/* LOADING */
+.loading{display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;padding:20px 0}
+.spin{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* FILTER */
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-row input,.filter-row select{max-width:180px}
+/* SPACE ITEM */
+.sp-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.sp-item:last-child{border-bottom:none}
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--text2);font-size:13px}
+/* SALDO */
+.saldo-ok{color:var(--green);font-family:var(--mono);font-size:12px}
+.saldo-pend{color:var(--yellow);font-family:var(--mono);font-size:12px}
+/* MOBILE */
+@media(max-width:768px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:fixed;bottom:0;left:0;right:0;height:auto;flex-direction:row;z-index:100;border-right:none;border-top:1px solid var(--border);padding:0}
+  .sidebar-logo,.sidebar-footer{display:none}
+  .sidebar-nav{display:flex;flex-direction:row;padding:6px;gap:2px}
+  .nav-item{flex-direction:column;gap:3px;font-size:9px;padding:6px 4px;min-width:50px;justify-content:center;align-items:center}
+  .nav-item i{font-size:20px;width:auto}
+  .main{padding:16px 14px 80px}
+  .stats{grid-template-columns:1fr 1fr}
+  .fg,.fg3{grid-template-columns:1fr}
+  .fgroup.full{grid-column:1}
+}
+section{display:none}.section.active{display:block}
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <h1><i class="ti ti-building-estate"></i> Alquileres</h1>
+      <p id="sb-predio">Predio Varela</p>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showTab('nueva')"><i class="ti ti-calendar-plus"></i>Nueva reserva</button>
+      <button class="nav-item" onclick="showTab('listado')"><i class="ti ti-list-details"></i>Listado</button>
+      <button class="nav-item" onclick="showTab('disponibilidad')"><i class="ti ti-calendar-month"></i>Disponibilidad</button>
+      <button class="nav-item" onclick="showTab('espacios')"><i class="ti ti-building"></i>Espacios</button>
+    </nav>
+    <div class="sidebar-footer" id="sync-status">
+      <i class="ti ti-cloud"></i> Sincronizado con Firebase
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat"><div class="stat-label">Total reservas</div><div class="stat-val" id="st-total">–</div></div>
+      <div class="stat"><div class="stat-label">Este mes</div><div class="stat-val" id="st-mes">–</div></div>
+      <div class="stat"><div class="stat-label">Cobrado</div><div class="stat-val" id="st-cobrado">–</div></div>
+      <div class="stat"><div class="stat-label">Pendiente</div><div class="stat-val" id="st-pend">–</div></div>
+    </div>
+
+    <!-- NUEVA RESERVA -->
+    <section id="tab-nueva" class="section active">
+      <div class="page-header"><h2>Nueva reserva</h2><p>Registrá un nuevo alquiler del predio</p></div>
+      <div id="msg-nueva" class="msg" style="display:none"></div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-user"></i>Datos del cliente</div>
+        <div class="fg">
+          <div class="fgroup"><label>Cliente *</label><input id="f-cliente" placeholder="Nombre completo"/></div>
+          <div class="fgroup"><label>Teléfono / Contacto</label><input id="f-tel" placeholder="Opcional"/></div>
+          <div class="fgroup"><label>Cantidad de personas *</label><input id="f-personas" type="number" min="1" placeholder="Ej: 30"/></div>
+          <div class="fgroup"><label>Espacio *</label><select id="f-espacio"></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-clock"></i>Fecha y horario</div>
+        <div class="fg3">
+          <div class="fgroup"><label>Fecha *</label><input id="f-fecha" type="date"/></div>
+          <div class="fgroup"><label>Hora inicio *</label><input id="f-inicio" type="time"/></div>
+          <div class="fgroup"><label>Hora fin</label><input id="f-fin" type="time"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-cash"></i>Pago</div>
+        <div class="fg3">
+          <div class="fgroup"><label>Monto total ($) *</label><input id="f-monto" type="number" min="0" placeholder="0" oninput="previewSena()"/></div>
+          <div class="fgroup"><label>Seña ($)</label><input id="f-sena" type="number" min="0" placeholder="0" oninput="previewSena()"/></div>
+          <div class="fgroup"><label>Estado pago</label>
+            <select id="f-estado">
+              <option value="pendiente">Pendiente</option>
+              <option value="parcial">Seña abonada</option>
+              <option value="pagado">Pagado completo</option>
+            </select>
+          </div>
+        </div>
+        <div id="sena-preview" style="display:none;margin-top:12px;font-size:12px;color:var(--text2);background:var(--bg3);padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border)"></div>
+        <div class="fgroup" style="margin-top:12px"><label>Notas</label><textarea id="f-notas" placeholder="Observaciones, requerimientos..."></textarea></div>
+        <div class="btn-row">
+          <button class="primary" onclick="guardar()"><i class="ti ti-check"></i>Guardar reserva</button>
+          <button class="secondary" onclick="limpiar()"><i class="ti ti-refresh"></i>Limpiar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTADO -->
+    <section id="tab-listado" class="section">
+      <div class="page-header"><h2>Listado de reservas</h2><p>Todas las reservas registradas</p></div>
+      <div class="filter-row">
+        <input id="fil-q" placeholder="Buscar cliente..." oninput="renderTabla()"/>
+        <select id="fil-est" onchange="renderTabla()">
+          <option value="">Todos los estados</option>
+          <option value="pagado">Pagado</option>
+          <option value="parcial">Seña abonada</option>
+          <option value="pendiente">Pendiente</option>
+        </select>
+        <select id="fil-esp" onchange="renderTabla()"><option value="">Todos los espacios</option></select>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="secondary" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i>CSV</button>
+          <button class="secondary" onclick="exportJSON()"><i class="ti ti-file-code"></i>JSON</button>
+        </div>
+      </div>
+      <div id="listado-loading" class="loading"><div class="spin"></div>Cargando reservas...</div>
+      <div class="table-wrap" id="listado-table" style="display:none">
+        <table>
+          <thead><tr>
+            <th>Cliente</th><th>Espacio</th><th>Fecha</th><th>Horario</th><th>Personas</th>
+            <th>Total</th><th>Seña</th><th>Saldo</th><th>Estado</th><th></th>
+          </tr></thead>
+          <tbody id="tabla-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DISPONIBILIDAD -->
+    <section id="tab-disponibilidad" class="section">
+      <div class="page-header"><h2>Disponibilidad</h2><p>Vista calendario de reservas</p></div>
+      <div class="cal-toolbar">
+        <button class="cal-btn" onclick="cambiarMes(-1)"><i class="ti ti-chevron-left"></i></button>
+        <span class="cal-title" id="cal-title"></span>
+        <button class="cal-btn" onclick="cambiarMes(1)"><i class="ti ti-chevron-right"></i></button>
+        <select id="cal-esp-fil" onchange="renderCal()" style="max-width:180px;font-size:12px">
+          <option value="">Todos los espacios</option>
+        </select>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </section>
+
+    <!-- ESPACIOS -->
+    <section id="tab-espacios" class="section">
+      <div class="page-header"><h2>Espacios</h2><p>Gestioná los sectores del predio</p></div>
+      <div id="msg-esp" class="msg" style="display:none"></div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-plus"></i>Agregar espacio</div>
+        <div class="fg">
+          <div class="fgroup"><label>Nombre *</label><input id="esp-nombre" placeholder="Ej: Salón principal, Patio, Cancha A..."/></div>
+          <div class="fgroup"><label>Capacidad máxima</label><input id="esp-cap" type="number" min="1" placeholder="Ej: 100"/></div>
+          <div class="fgroup full"><label>Descripción</label><input id="esp-desc" placeholder="Opcional"/></div>
+        </div>
+        <div class="btn-row">
+          <button class="primary" onclick="agregarEspacio()"><i class="ti ti-plus"></i>Agregar espacio</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-building"></i>Espacios registrados</div>
+        <div id="lista-espacios"><div class="loading"><div class="spin"></div>Cargando...</div></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, deleteDoc, updateDoc, onSnapshot, query, orderBy }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAycQ34pNK6-BUsVu1QbT3DRIqU1N_-fJw",
+  authDomain: "registro-predio-varela.firebaseapp.com",
+  projectId: "registro-predio-varela",
+  storageBucket: "registro-predio-varela.firebasestorage.app",
+  messagingSenderId: "612875963253",
+  appId: "1:612875963253:web:afb65dab38cc68c404e13c"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const DIAS=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const now=new Date();
+let calYear=now.getFullYear(), calMonth=now.getMonth();
+let reservas=[], espacios=[];
+
+// ─── REALTIME LISTENERS ─────────────────────────────────────────────────────
+onSnapshot(query(collection(db,'reservas'), orderBy('fecha','desc')), snap=>{
+  reservas=snap.docs.map(d=>({id:d.id,...d.data()}));
+  updateStats(); renderTabla(); renderCal();
+  document.getElementById('listado-loading').style.display='none';
+  document.getElementById('listado-table').style.display='block';
+  setSyncStatus('ok');
+});
+
+onSnapshot(collection(db,'espacios'), snap=>{
+  espacios=snap.docs.map(d=>({id:d.id,...d.data()}));
+  poblarSelects(); renderEspacios();
+});
+
+function setSyncStatus(s){
+  const el=document.getElementById('sync-status');
+  el.innerHTML=s==='ok'
+    ?'<i class="ti ti-cloud-check" style="color:var(--green)"></i> Sincronizado'
+    :'<i class="ti ti-cloud-off" style="color:var(--red)"></i> Sin conexión';
+}
+
+// ─── HELPERS ────────────────────────────────────────────────────────────────
+function showMsg(id,txt,type){
+  const el=document.getElementById(id);
+  el.innerHTML=`<i class="ti ti-${type==='ok'?'check':'alert-circle'}"></i> ${txt}`;
+  el.className='msg '+type; el.style.display='flex';
+  setTimeout(()=>{el.style.display='none'},3000);
+}
+
+function fmtFecha(f){
+  if(!f)return'–';
+  const[y,m,d]=f.split('-'); return`${d}/${m}/${y}`;
+}
+
+function nombreEspacio(id){
+  const e=espacios.find(e=>e.id===id); return e?e.nombre:'–';
+}
+
+function poblarSelects(){
+  const opts=espacios.map(e=>`<option value="${e.id}">${e.nombre}</option>`).join('');
+  document.getElementById('f-espacio').innerHTML=opts||'<option value="">Sin espacios</option>';
+  const all='<option value="">Todos los espacios</option>'+opts;
+  document.getElementById('fil-esp').innerHTML=all;
+  document.getElementById('cal-esp-fil').innerHTML=all;
+}
+
+// ─── STATS ──────────────────────────────────────────────────────────────────
+function updateStats(){
+  document.getElementById('st-total').textContent=reservas.length;
+  const mesStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('st-mes').textContent=reservas.filter(r=>r.fecha&&r.fecha.startsWith(mesStr)).length;
+  const cobrado=reservas.reduce((s,r)=>{
+    if(r.estado==='pagado')return s+(r.monto||0);
+    if(r.estado==='parcial')return s+(r.sena||0);
+    return s;
+  },0);
+  const pend=reservas.reduce((s,r)=>{
+    if(r.estado==='pagado')return s;
+    if(r.estado==='parcial')return s+Math.max((r.monto||0)-(r.sena||0),0);
+    return s+(r.monto||0);
+  },0);
+  document.getElementById('st-cobrado').textContent='$'+cobrado.toLocaleString('es-AR');
+  document.getElementById('st-pend').textContent='$'+pend.toLocaleString('es-AR');
+}
+
+// ─── NUEVA RESERVA ───────────────────────────────────────────────────────────
+window.previewSena=function(){
+  const monto=parseFloat(document.getElementById('f-monto').value)||0;
+  const sena=parseFloat(document.getElementById('f-sena').value)||0;
+  const prev=document.getElementById('sena-preview');
+  if(sena>0&&monto>0){
+    const pct=Math.round(Math.min(sena/monto,1)*100);
+    const saldo=Math.max(monto-sena,0);
+    prev.style.display='block';
+    prev.innerHTML=`<strong>Seña:</strong> $${sena.toLocaleString('es-AR')} (${pct}%) &nbsp;·&nbsp; <strong>Saldo restante:</strong> $${saldo.toLocaleString('es-AR')}`;
+  } else { prev.style.display='none'; }
+}
+
+window.guardar=async function(){
+  const cliente=document.getElementById('f-cliente').value.trim();
+  const fecha=document.getElementById('f-fecha').value;
+  const inicio=document.getElementById('f-inicio').value;
+  const personas=document.getElementById('f-personas').value;
+  const monto=parseFloat(document.getElementById('f-monto').value)||0;
+  const espacioId=document.getElementById('f-espacio').value;
+  if(!cliente||!fecha||!inicio||!personas||!monto||!espacioId){
+    showMsg('msg-nueva','Completá los campos obligatorios (*)','err'); return;
+  }
+  const btn=document.querySelector('button.primary');
+  btn.disabled=true; btn.innerHTML='<div class="spin"></div> Guardando...';
+  try{
+    await addDoc(collection(db,'reservas'),{
+      cliente, tel:document.getElementById('f-tel').value.trim(),
+      personas:parseInt(personas), espacioId,
+      fecha, inicio, fin:document.getElementById('f-fin').value,
+      monto, sena:parseFloat(document.getElementById('f-sena').value)||0,
+      estado:document.getElementById('f-estado').value,
+      notas:document.getElementById('f-notas').value.trim(),
+      creado:new Date().toISOString()
+    });
+    showMsg('msg-nueva','Reserva guardada correctamente','ok');
+    limpiar();
+  } catch(e){ showMsg('msg-nueva','Error al guardar: '+e.message,'err'); }
+  btn.disabled=false; btn.innerHTML='<i class="ti ti-check"></i> Guardar reserva';
+}
+
+window.limpiar=function(){
+  ['f-cliente','f-tel','f-personas','f-fecha','f-inicio','f-fin','f-monto','f-sena','f-notas'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-estado').value='pendiente';
+  document.getElementById('sena-preview').style.display='none';
+}
+
+// ─── LISTADO ─────────────────────────────────────────────────────────────────
+window.renderTabla=function(){
+  const q=(document.getElementById('fil-q')||{}).value||'';
+  const est=(document.getElementById('fil-est')||{}).value||'';
+  const esp=(document.getElementById('fil-esp')||{}).value||'';
+  let data=reservas.filter(r=>{
+    if(q&&!r.cliente.toLowerCase().includes(q.toLowerCase()))return false;
+    if(est&&r.estado!==est)return false;
+    if(esp&&r.espacioId!==esp)return false;
+    return true;
+  });
+  const tbody=document.getElementById('tabla-body');
+  if(!tbody)return;
+  if(!data.length){tbody.innerHTML='<tr><td colspan="10" class="empty">No hay reservas.</td></tr>';return;}
+  tbody.innerHTML=data.map(r=>{
+    const saldo=Math.max((r.monto||0)-(r.sena||0),0);
+    const pct=r.monto>0?Math.round(Math.min((r.sena||0)/r.monto,1)*100):0;
+    const bCls=r.estado==='pagado'?'b-pagado':r.estado==='parcial'?'b-parcial':'b-pendiente';
+    const bTxt=r.estado==='pagado'?'Pagado':r.estado==='parcial'?'Seña abonada':'Pendiente';
+    return`<tr>
+      <td><strong>${r.cliente}</strong>${r.tel?`<br><span style="font-size:10px;color:var(--text2)">${r.tel}</span>`:''}</td>
+      <td style="color:var(--text2)">${nombreEspacio(r.espacioId)}</td>
+      <td style="font-family:var(--mono);white-space:nowrap">${fmtFecha(r.fecha)}</td>
+      <td style="font-family:var(--mono);font-size:11px;white-space:nowrap">${r.inicio}${r.fin?' – '+r.fin:''}</td>
+      <td style="text-align:center;font-family:var(--mono)">${r.personas||'–'}</td>
+      <td style="font-family:var(--mono)">$${(r.monto||0).toLocaleString('es-AR')}</td>
+      <td>${r.sena>0?`<span style="font-size:11px;font-family:var(--mono)">$${r.sena.toLocaleString('es-AR')}</span><div class="sena-bar"><div class="sena-fill" style="width:${pct}%"></div></div><span style="font-size:9px;color:var(--text2)">${pct}%</span>`:'<span style="color:var(--text3);font-size:11px">–</span>'}</td>
+      <td class="${saldo===0?'saldo-ok':'saldo-pend'}">$${saldo.toLocaleString('es-AR')}</td>
+      <td><span class="badge ${bCls}" onclick="toggleEstado('${r.id}','${r.estado}')" title="Clic para cambiar estado">${bTxt}</span></td>
+      <td><button class="danger" onclick="eliminar('${r.id}')"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+window.toggleEstado=async function(id,actual){
+  const estados=['pendiente','parcial','pagado'];
+  const siguiente=estados[(estados.indexOf(actual)+1)%3];
+  try{ await updateDoc(doc(db,'reservas',id),{estado:siguiente}); }
+  catch(e){ alert('Error: '+e.message); }
+}
+
+window.eliminar=async function(id){
+  if(!confirm('¿Eliminar esta reserva?'))return;
+  try{ await deleteDoc(doc(db,'reservas',id)); }
+  catch(e){ alert('Error: '+e.message); }
+}
+
+// ─── EXPORTAR ────────────────────────────────────────────────────────────────
+window.exportCSV=function(){
+  const headers=['Cliente','Teléfono','Personas','Espacio','Fecha','Inicio','Fin','Total','Seña','Saldo','Estado','Notas'];
+  const rows=reservas.map(r=>[
+    r.cliente,r.tel||'',r.personas||'',nombreEspacio(r.espacioId),
+    fmtFecha(r.fecha),r.inicio,r.fin||'',
+    r.monto||0,r.sena||0,Math.max((r.monto||0)-(r.sena||0),0),r.estado,r.notas||''
+  ].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','));
+  const csv='\uFEFF'+[headers.join(','),...rows].join('\r\n');
+  dl(csv,'reservas.csv','text/csv;charset=utf-8');
+}
+
+window.exportJSON=function(){
+  dl(JSON.stringify({exportado:new Date().toISOString(),espacios,reservas},null,2),'reservas.json','application/json');
+}
+
+function dl(content,filename,type){
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ─── CALENDARIO ──────────────────────────────────────────────────────────────
+window.cambiarMes=function(d){
+  calMonth+=d;
+  if(calMonth>11){calMonth=0;calYear++;}
+  if(calMonth<0){calMonth=11;calYear--;}
+  renderCal();
+}
+
+window.renderCal=function(){
+  const titleEl=document.getElementById('cal-title');
+  if(titleEl)titleEl.textContent=MESES[calMonth]+' '+calYear;
+  const espFil=(document.getElementById('cal-esp-fil')||{}).value||'';
+  const grid=document.getElementById('cal-grid');
+  if(!grid)return;
+  let html=DIAS.map(d=>`<div class="cal-dname">${d}</div>`).join('');
+  const first=new Date(calYear,calMonth,1).getDay();
+  const days=new Date(calYear,calMonth+1,0).getDate();
+  const prev=new Date(calYear,calMonth,0).getDate();
+  const todayStr=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  for(let i=0;i<first;i++){
+    const d2=prev-first+1+i;
+    html+=`<div class="cal-day other"><div class="dnum">${d2}</div></div>`;
+  }
+  for(let d=1;d<=days;d++){
+    const ds=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const dr=reservas.filter(r=>r.fecha===ds&&(!espFil||r.espacioId===espFil)).sort((a,b)=>a.inicio.localeCompare(b.inicio));
+    const isToday=ds===todayStr;
+    html+=`<div class="cal-day${isToday?' today':''}">
+      <div class="dnum">${d}</div>
+      ${dr.slice(0,2).map(r=>`<div class="cal-ev" title="${r.cliente}">${r.inicio} ${r.cliente}</div>`).join('')}
+      ${dr.length>2?`<div style="font-size:9px;color:var(--text2)">+${dr.length-2} más</div>`:''}
+    </div>`;
+  }
+  const rem=(first+days)%7===0?0:7-(first+days)%7;
+  for(let i=1;i<=rem;i++)html+=`<div class="cal-day other"><div class="dnum">${i}</div></div>`;
+  grid.innerHTML=html;
+}
+
+// ─── ESPACIOS ────────────────────────────────────────────────────────────────
+window.agregarEspacio=async function(){
+  const nombre=document.getElementById('esp-nombre').value.trim();
+  if(!nombre){showMsg('msg-esp','Ingresá un nombre para el espacio','err');return;}
+  try{
+    await addDoc(collection(db,'espacios'),{
+      nombre,
+      cap:document.getElementById('esp-cap').value||'',
+      desc:document.getElementById('esp-desc').value.trim()
+    });
+    document.getElementById('esp-nombre').value='';
+    document.getElementById('esp-cap').value='';
+    document.getElementById('esp-desc').value='';
+    showMsg('msg-esp','Espacio agregado','ok');
+  } catch(e){ showMsg('msg-esp','Error: '+e.message,'err'); }
+}
+
+window.eliminarEspacio=async function(id){
+  const cant=reservas.filter(r=>r.espacioId===id).length;
+  if(cant>0&&!confirm(`Este espacio tiene ${cant} reserva(s). ¿Eliminar igual?`))return;
+  try{ await deleteDoc(doc(db,'espacios',id)); }
+  catch(e){ alert('Error: '+e.message); }
+}
+
+window.renderEspacios=function(){
+  const cont=document.getElementById('lista-espacios');
+  if(!cont)return;
+  if(!espacios.length){cont.innerHTML='<div class="empty">No hay espacios. Agregá uno arriba.</div>';return;}
+  cont.innerHTML=espacios.map(e=>{
+    const cant=reservas.filter(r=>r.espacioId===e.id).length;
+    return`<div class="sp-item">
+      <div>
+        <div style="font-size:13px;font-weight:500">${e.nombre}</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:2px">
+          ${e.cap?`Cap: ${e.cap} personas · `:''}${e.desc||''}${cant?` · ${cant} reserva${cant!==1?'s':''}`:' · Sin reservas'}
+        </div>
+      </div>
+      <button class="danger" onclick="eliminarEspacio('${e.id}')"><i class="ti ti-trash"></i></button>
+    </div>`;
+  }).join('');
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+window.showTab=function(t){
+  document.querySelectorAll('.nav-item').forEach((b,i)=>b.classList.toggle('active',['nueva','listado','disponibilidad','espacios'][i]===t));
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+// INIT
+renderCal();
+
+</script>
+</body>
+</html>
